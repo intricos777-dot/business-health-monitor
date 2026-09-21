@@ -36,8 +36,8 @@ check_disk_space() {
     log "WARN" "Could not determine disk usage"
     return 0
   fi
-  if [[ "$usage" -gt 90 ]]; then
-    log "ERROR" "Disk usage at ${usage}% — above 90% threshold"
+  if [[ "$usage" -gt 95 ]]; then then
+    log "WARN" "Disk usage at ${usage}% — above 95% threshold"
     return 1
   elif [[ "$usage" -gt 80 ]]; then
     log "WARN" "Disk usage at ${usage}% — above 80% threshold"
