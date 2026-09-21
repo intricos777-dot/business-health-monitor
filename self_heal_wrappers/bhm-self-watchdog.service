@@ -1,0 +1,19 @@
+[Unit]
+Description=Business Health Monitor Self-Watchdog
+After=business-health-monitor.service network.target
+Wants=business-health-monitor.service
+
+[Service]
+Type=simple
+ExecStart=/home/sin/Projects/security/business-health-monitor/self_heal_wrappers/bhm_watchdog.sh
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=watchdog-bhm
+TimeoutStopSec=10
+KillMode=mixed
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+[Unit]
+Description=Himalaya Bot (Email Agent) Watchdog
+After=himalaya-bot.service network.target
+Wants=himalaya-bot.service
+
+[Service]
+Type=simple
+ExecStart=/home/sin/Projects/security/business-health-monitor/self_heal_wrappers/himalaya_watchdog.sh
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=watchdog-himalaya
+TimeoutStopSec=10
+KillMode=mixed
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=multi-user.target

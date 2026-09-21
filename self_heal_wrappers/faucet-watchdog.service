@@ -1,0 +1,19 @@
+[Unit]
+Description=BCH Faucet Service Watchdog (port 3401)
+After=bch-faucet.service network.target
+Wants=bch-faucet.service
+
+[Service]
+Type=simple
+ExecStart=/home/sin/Projects/security/business-health-monitor/self_heal_wrappers/faucet_watchdog.sh
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=watchdog-faucet
+TimeoutStopSec=10
+KillMode=mixed
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=multi-user.target

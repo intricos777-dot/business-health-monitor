@@ -1,0 +1,10 @@
+[2026-09-21 14:55:12] [INFO] ===== MASTER HEALER STARTED =====
+[2026-09-21 14:55:12] [INFO] Running single-shot: faucet_watchdog.sh
+tee: /var/log/watchdog/faucet_watchdog.log: No such file or directory
+[2026-09-21 14:55:12] [INFO] === SINGLE-RUN MODE ===
+[2026-09-21 14:55:12] [ERROR] faucet_watchdog.sh exited with error
+[2026-09-21 14:55:20] [INFO] ===== MASTER HEALER STARTED =====
+[2026-09-21 14:55:20] [INFO] Running single-shot: faucet_watchdog.sh
+tee: /var/log/watchdog/faucet_watchdog.log: No such file or directory
+[2026-09-21 14:55:20] [INFO] === SINGLE-RUN MODE ===
+[2026-09-21 14:55:20] [ERROR] faucet_watchdog.sh exited with error
