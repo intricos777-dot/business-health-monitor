@@ -1,0 +1,6 @@
+[Unit]
+Description=Business health scan (user)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/business-health --cron
