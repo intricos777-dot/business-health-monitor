@@ -7,7 +7,7 @@
 set -euo pipefail
 
 SERVICE="faucet-daemon.service"
-LOG_DIR="/home/sin/.local/share/watchdog"
+LOG_DIR="$HOME/.local/share/watchdog"
 LOG_FILE="${LOG_DIR}/faucet_daemon_watchdog.log"
 [[ ! -d "$LOG_DIR" ]] && mkdir -p "$LOG_DIR" 2>/dev/null || true
 CHECK_INTERVAL=30

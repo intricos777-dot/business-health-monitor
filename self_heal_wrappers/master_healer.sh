@@ -8,7 +8,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WATCHDOG_DIR="${SCRIPT_DIR}"
-LOG_DIR="/home/sin/.local/share/watchdog"
+LOG_DIR="$HOME/.local/share/watchdog"
 MASTER_LOG="${LOG_DIR}/master_healer.log"
 REPORT_FILE="${LOG_DIR}/master_health_report.json"
 [[ ! -d "$LOG_DIR" ]] && mkdir -p "$LOG_DIR" 2>/dev/null || true

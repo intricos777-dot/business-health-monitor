@@ -6,10 +6,10 @@
 set -euo pipefail
 
 SERVICE="himalaya-bot.service"
-LOG_DIR="/home/sin/.local/share/watchdog"
+LOG_DIR="$HOME/.local/share/watchdog"
 LOG_FILE="${LOG_DIR}/himalaya_watchdog.log"
 [[ ! -d "$LOG_DIR" ]] && mkdir -p "$LOG_DIR" 2>/dev/null || true
-BOT_DIR="/home/sin/agents/himalaya-bot"
+BOT_DIR="$HOME/Projects/himalaya-bot"
 CHECK_INTERVAL=30
 ONCE=false
 

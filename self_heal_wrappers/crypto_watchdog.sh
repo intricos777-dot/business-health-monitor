@@ -8,7 +8,7 @@ set -euo pipefail
 SERVICE="crypto-bot.service"
 PORT=4123
 HEALTH_URL="http://localhost:${PORT}/"
-LOG_DIR="/home/sin/.local/share/watchdog"
+LOG_DIR="$HOME/.local/share/watchdog"
 LOG_FILE="${LOG_DIR}/crypto_watchdog.log"
 [[ ! -d "$LOG_DIR" ]] && mkdir -p "$LOG_DIR" 2>/dev/null || true
 CHECK_INTERVAL=30
@@ -36,7 +36,7 @@ check_disk_space() {
     log "WARN" "Could not determine disk usage"
     return 0
   fi
-  if [[ "$usage" -gt 95 ]]; then then
+  if [[ "$usage" -gt 95 ]]; then
     log "WARN" "Disk usage at ${usage}% — above 95% threshold"
     return 1
   elif [[ "$usage" -gt 80 ]]; then
@@ -51,10 +51,10 @@ check_disk_space() {
 check_env_keys() {
   # Locate .env — could be in various places
   local env_files=(
-    "/home/sin/.env"
-    "/home/sin/.env.crypto"
-    "/home/sin/crypto-bot/.env"
-    "/home/sin/crypto-bot/.env.production"
+    "$HOME/.env"
+    "$HOME/.env.crypto"
+    "$HOME/crypto-bot/.env"
+    "$HOME/crypto-bot/.env.production"
   )
   local found=0
   for ef in "${env_files[@]}"; do

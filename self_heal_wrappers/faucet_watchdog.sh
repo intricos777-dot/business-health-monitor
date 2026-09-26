@@ -8,9 +8,9 @@ set -euo pipefail
 SERVICE="bch-faucet.service"
 PORT=3401
 HEALTH_URL="http://localhost:${PORT}/api/status"
-PROJECT_DIR="/home/sin/Projects/finance/bch-faucet"
+PROJECT_DIR="$HOME/Projects/bch-faucet"
 ENV_FILE="${PROJECT_DIR}/.env"
-LOG_DIR="/home/sin/.local/share/watchdog"
+LOG_DIR="$HOME/.local/share/watchdog"
 LOG_FILE="${LOG_DIR}/faucet_watchdog.log"
 [[ ! -d "$LOG_DIR" ]] && mkdir -p "$LOG_DIR" 2>/dev/null || true
 CHECK_INTERVAL=30

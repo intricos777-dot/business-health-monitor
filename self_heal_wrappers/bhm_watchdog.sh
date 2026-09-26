@@ -6,9 +6,12 @@
 set -euo pipefail
 
 SERVICE="business-health-monitor.service"
-SELF_DIR="/home/sin/Projects/security/business-health-monitor"
+# Resolve from the script's own location: this used to be a hardcoded
+# /home/sin/... path, which meant the watchdog watched a directory that does
+# not exist on any other account.
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONFIG_DIR="${SELF_DIR}/config"
-LOG_DIR="/home/sin/.local/share/watchdog"
+LOG_DIR="$HOME/.local/share/watchdog"
 LOG_FILE="${LOG_DIR}/bhm_watchdog.log"
 [[ ! -d "$LOG_DIR" ]] && mkdir -p "$LOG_DIR" 2>/dev/null || true
 CHECK_INTERVAL=60
