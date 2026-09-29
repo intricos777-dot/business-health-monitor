@@ -15,7 +15,12 @@ TIMER="business-health.timer"
 # /home/sin/... path, which meant the watchdog watched a directory that does
 # not exist on any other account.
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CONFIG_DIR="${SELF_DIR}/config"
+# The monitor reads its config from ~/.config/business-health/config.json
+# (business_health_monitor.py:28), not from a config/ dir inside the repo. This
+# pointed at <repo>/config, which does not exist, so the watchdog warned about
+# a missing config on every single run. No config.json is present on this host
+# either; the monitor falls back to defaults, which is why it runs fine.
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/business-health"
 LOG_DIR="$HOME/.local/share/watchdog"
 LOG_FILE="${LOG_DIR}/bhm_watchdog.log"
 [[ ! -d "$LOG_DIR" ]] && mkdir -p "$LOG_DIR" 2>/dev/null || true
@@ -76,8 +81,7 @@ check_dependencies() {
 
 check_config_files() {
   local config_files=(
-    "${CONFIG_DIR}/services.yaml"
-    "${CONFIG_DIR}/services.json"
+    "${CONFIG_DIR}/config.json"
   )
   local found_config=0
   for cf in "${config_files[@]}"; do
