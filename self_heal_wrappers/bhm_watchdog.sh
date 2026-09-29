@@ -40,8 +40,12 @@ log() {
 check_dependencies() {
   local failed=0
 
-  # Check that required tools are available
-  for cmd in systemctl curl jq stat find grep; do
+  # Check that required tools are available.
+  # jq was previously listed here but is never invoked by this script, so its
+  # absence logged an ERROR every 60s forever (80 lines this boot) while the
+  # watchdog worked fine. It is a real dependency of
+  # lin-antimalware-tools/scripts/generate-freedom-keys.sh, not of this one.
+  for cmd in systemctl curl stat find grep; do
     if ! command -v "$cmd" &>/dev/null; then
       log "ERROR" "Required command '${cmd}' not found in PATH"
       failed=$((failed + 1))
