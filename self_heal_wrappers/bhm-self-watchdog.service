@@ -1,7 +1,7 @@
 [Unit]
 Description=Business Health Monitor Self-Watchdog
-After=business-health-monitor.service network.target
-Wants=business-health-monitor.service
+After=business-health.service network.target
+Wants=business-health.service
 
 [Service]
 Type=simple

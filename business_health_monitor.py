@@ -15,6 +15,7 @@ import json
 import logging
 import os
 import re
+import shlex
 import subprocess
 import sys
 from datetime import datetime, timedelta
@@ -325,43 +326,23 @@ def check_documentation(repo_path):
 # ============================================================================
 
 def heal_issue(issue, repo_path):
-    """Attempt to heal an issue."""
+    """Attempt to heal an issue.
+
+    SAFETY: this runs unattended from a daily timer across every repo in
+    ~/Projects. The previous version auto-ran `git add -A && git commit`, which
+    committed the monitor's OWN placeholder files, and wrote stub README.md /
+    .gitignore files into whatever directory it was handed. Combined with the
+    scan_all() depth bug that put junk into 120 repos.
+
+    The only heal kept here is one that is unambiguously safe and idempotent:
+    restoring a file the operator already tracked in git. Everything else is
+    reported for a human to decide.
+    """
     issue_type = issue.get("type")
 
-    if issue_type == "uncommitted_changes" and issue.get("auto_healable"):
-        run_cmd(f"cd {repo_path} && git add -A && git commit -m 'auto: daily maintenance' --quiet")
-        return True
-
-    if issue_type == "missing_dependency":
-        pkg = issue.get("package", "")
-        run_cmd(f"cd {repo_path} && pip install {pkg} --quiet 2>/dev/null")
-        return True
-
-    if issue_type == "node_modules_missing":
-        run_cmd(f"cd {repo_path} && npm install --silent 2>/dev/null || yarn install --silent 2>/dev/null")
-        return True
-
-    if issue_type == "cmake_not_configured":
-        run_cmd(f"cd {repo_path}/build && cmake .. 2>/dev/null")
-        return True
-
-    if issue_type == "stale_build":
-        bd = issue.get("build_dir", "build")
-        run_cmd(f"rm -rf {repo_path}/{bd}")
-        return True
-
-    if issue_type == "missing_readme":
-        project_name = repo_path.name
-        readme = f"# {project_name}\n\nProject description here.\n\n## Getting Started\n\nInstructions here.\n"
-        with open(f"{repo_path}/README.md", "w") as f:
-            f.write(readme)
-        return True
-
-    if issue_type == "missing_gitignore":
-        gitignore = "__pycache__/\n*.pyc\n.env\nnode_modules/\nbuild/\ndist/\n*.log\n"
-        with open(f"{repo_path}/.gitignore", "w") as f:
-            f.write(gitignore)
-        return True
+    if issue_type == "deleted_tracked_file":
+        result = run_cmd(f"cd {shlex.quote(str(repo_path))} && git checkout -- .")
+        return result.returncode == 0
 
     return False
 
@@ -393,21 +374,30 @@ def scan_repo(repo_path):
     return issues
 
 
+def _is_repo_root(d):
+    """True only for a real top-level project checkout.
+
+    This used to be a two-level walk (Projects/<category>/<repo>), but Projects
+    is flat — every checkout sits directly in it. The extra level meant the
+    scanner descended INTO each repo and treated its subdirectories (hermes-blood/
+    alacritty, zen-hardening/systemd, ...) as if they were separate repos, so the
+    healer wrote placeholder README.md and .gitignore files into them.
+    """
+    return d.is_dir() and (d / ".git").exists()
+
+
 def scan_all():
     """Scan all repos."""
     all_issues = []
     if not PROJECTS_ROOT.exists():
         return all_issues
 
-    for category_dir in PROJECTS_ROOT.iterdir():
-        if not category_dir.is_dir() or category_dir.name.startswith("."):
+    for repo_dir in sorted(PROJECTS_ROOT.iterdir()):
+        if repo_dir.name.startswith(".") or not _is_repo_root(repo_dir):
             continue
-        for repo_dir in category_dir.iterdir():
-            if not repo_dir.is_dir() or repo_dir.name.startswith("."):
-                continue
-            logging.info(f"Scanning: {repo_dir.name}")
-            issues = scan_repo(repo_dir)
-            all_issues.extend(issues)
+        logging.info(f"Scanning: {repo_dir.name}")
+        issues = scan_repo(repo_dir)
+        all_issues.extend(issues)
 
     all_issues.sort(key=lambda x: SEVERITY.get(x.get("severity", "low"), 0), reverse=True)
     return all_issues

@@ -5,7 +5,12 @@
 #
 set -euo pipefail
 
-SERVICE="business-health-monitor.service"
+# The unit that must stay alive is the TIMER, not the service. business-health
+# is Type=oneshot, so the service is legitimately inactive between runs — a
+# watchdog that watched it would restart it every interval forever. When the
+# timer is unhealthy we run the scan once, by hand, instead.
+SERVICE="business-health.service"
+TIMER="business-health.timer"
 # Resolve from the script's own location: this used to be a hardcoded
 # /home/sin/... path, which meant the watchdog watched a directory that does
 # not exist on any other account.
@@ -96,47 +101,36 @@ heal() {
     log "WARN" "Config files missing — verify BHM configuration"
   fi
 
-  if systemctl --user is-active --quiet "$SERVICE"; then
-    log "INFO" "Service is active — refreshing (reload)"
-    systemctl --user reload "$SERVICE" 2>&1 | tee -a "$LOG_FILE" || true
-    log "INFO" "Reload issued"
-  else
-    log "INFO" "Service not active — attempting restart"
-    if systemctl --user restart "$SERVICE" 2>&1 | tee -a "$LOG_FILE"; then
-      log "INFO" "Restart issued for ${SERVICE}"
-      local waited=0
-      while [[ $waited -lt 30 ]]; do
-        sleep 2
-        waited=$((waited + 2))
-        if systemctl --user is-active --quiet "$SERVICE"; then
-          log "INFO" "${SERVICE} active after ${waited}s — heal OK"
-          return 0
-        fi
-      done
-      log "ERROR" "${SERVICE} did not become active within 30s"
-      return 1
-    else
-      log "ERROR" "Failed to restart ${SERVICE}"
-      return 1
-    fi
+  # Re-enable the timer if it got disabled, then run one scan by hand.
+  if ! systemctl --user is-enabled --quiet "$TIMER" 2>/dev/null; then
+    log "WARN" "${TIMER} is not enabled — enabling it"
+    systemctl --user enable "$TIMER" 2>&1 | tee -a "$LOG_FILE" || true
   fi
-  return 0
+
+  log "INFO" "Timer is armed — running one scan now (${SERVICE})"
+  if systemctl --user start "$SERVICE" 2>&1 | tee -a "$LOG_FILE"; then
+    log "INFO" "Scan run issued for ${SERVICE}"
+    return 0
+  else
+    log "ERROR" "Failed to run ${SERVICE}"
+    return 1
+  fi
 }
 
 run_once() {
   log "INFO" "=== SINGLE-RUN MODE (BHM SELF) ==="
 
-  local svc_state
-  svc_state=$(systemctl --user is-active "$SERVICE" 2>/dev/null || echo "inactive")
-  log "INFO" "BHM service state: ${svc_state}"
+  local timer_state
+  timer_state=$(systemctl --user is-active "$TIMER" 2>/dev/null || echo "inactive")
+  log "INFO" "BHM timer state: ${timer_state}"
 
   check_dependencies || true
   check_config_files || true
 
-  if [[ "$svc_state" == "active" ]]; then
-    log "INFO" "BHM is active — self-check passed"
+  if [[ "$timer_state" == "active" ]]; then
+    log "INFO" "BHM timer is armed — self-check passed"
   else
-    log "WARN" "BHM not active — healing..."
+    log "WARN" "BHM timer not armed — healing..."
     heal
   fi
 
@@ -148,11 +142,11 @@ run_loop() {
   trap 'log "INFO" "Received SIGTERM — exiting"; exit 0' SIGTERM SIGINT
 
   while true; do
-    local svc_state
-    svc_state=$(systemctl --user is-active "$SERVICE" 2>/dev/null || echo "inactive")
+    local timer_state
+    timer_state=$(systemctl --user is-active "$TIMER" 2>/dev/null || echo "inactive")
 
-    if [[ "$svc_state" != "active" ]]; then
-      log "WARN" "BHM service state: ${svc_state} — healing..."
+    if [[ "$timer_state" != "active" ]]; then
+      log "WARN" "BHM timer state: ${timer_state} — healing..."
       heal
     else
       check_dependencies || true

@@ -29,7 +29,7 @@ declare -a WATCHDOGS=(
   "crypto_watchdog.sh:crypto-bot.service:4123"
   "himalaya_watchdog.sh:himalaya-bot.service:0"
   "faucet_daemon_watchdog.sh:faucet-daemon.service:0"
-  "bhm_watchdog.sh:business-health-monitor.service:0"
+  "bhm_watchdog.sh:business-health.timer:0"
 )
 
 log() {
