@@ -21,4 +21,4 @@ KillMode=mixed
 KillSignal=SIGTERM
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=default.target
