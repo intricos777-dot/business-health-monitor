@@ -13,7 +13,7 @@ set -euo pipefail
 SERVICE="business-health.service"
 TIMER="business-health.timer"
 # Resolve from the script's own location: this used to be a hardcoded
-# /home/sin/... path, which meant the watchdog watched a directory that does
+# /home/livings/... path, which meant the watchdog watched a directory that does
 # not exist on any other account.
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # The monitor reads its config from ~/.config/business-health/config.json
