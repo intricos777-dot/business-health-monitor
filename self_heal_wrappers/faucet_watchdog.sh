@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
 #
 # BCH FAUCET WATCHDOG — watches bch-faucet.service (port 3401)
 # Usage: faucet_watchdog.sh [--once]

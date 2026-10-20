@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
 #
 # CRYPTO BOT WATCHDOG — watches crypto-bot.service (port 4141)
 # Usage: crypto_watchdog.sh [--once]

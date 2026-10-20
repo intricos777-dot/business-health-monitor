@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
 #
 # MASTER HEALER — launches and monitors ALL self-healing watchdogs
 # Generates a consolidated health report.

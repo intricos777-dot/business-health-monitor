@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
 #
 # BHM SELF-WATCHDOG — monitors the Business Health Monitor itself
 # Usage: bhm_watchdog.sh [--once]

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
 #
 # HIMALAYA BOT WATCHDOG — watches himalaya-bot.service (email agent)
 # Usage: himalaya_watchdog.sh [--once]

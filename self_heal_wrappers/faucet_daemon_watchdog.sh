@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
 #
 # FAUCET DAEMON WATCHDOG — watches faucet-daemon.service (crash-looping)
 # Validates WorkingDirectory and EnvironmentFile paths; fixes if broken.
